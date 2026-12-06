@@ -1,0 +1,21 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "wairua-ine",
+  "version": "0.1.0",
+  "description": "Consulta datos públicos del INE a través de un servidor MCP privado para miembros de VetAI.",
+  "author": {"name": "Germán Quintana"},
+  "repository": "https://github.com/GermanQuintana/wairua-mcp-INE",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Wairua INE",
+        "shortDescription": "Estadísticas oficiales del INE",
+        "longDescription": "Consulta las estadísticas públicas del Instituto Nacional de Estadística desde ChatGPT. El acceso requiere verificar la pertenencia al grupo VetAI mediante Telegram.",
+        "developerName": "Germán Quintana",
+        "category": "Education & Research",
+        "capabilities": [],
+        "defaultPrompt": "Ayúdame a buscar datos oficiales del INE, indicando la tabla, el periodo y la fuente."
+      }
+    }
+  }
+}
