@@ -16,6 +16,7 @@ from starlette.responses import JSONResponse, PlainTextResponse, RedirectRespons
 from starlette.routing import Route
 
 from .auth import TelegramOAuthProvider
+from .modern import ModernBridge, MODERN_VERSION
 from .store import Store
 
 logger = logging.getLogger(__name__)
@@ -39,6 +40,7 @@ provider = TelegramOAuthProvider(
     bot_token=required_secret("TELEGRAM_BOT_TOKEN"),
     group_id=required_secret("TELEGRAM_GROUP_ID"),
 )
+modern_bridge = ModernBridge()
 
 
 @asynccontextmanager
@@ -97,6 +99,8 @@ async def mcp_proxy(request: Request):
     body = await request.body()
     if len(body) > 1024 * 1024:
         return JSONResponse({"error": "request_too_large"}, status_code=413)
+    if request.method == "POST" and request.headers.get("mcp-protocol-version") == MODERN_VERSION:
+        return await modern_bridge.handle(request, access.subject, UPSTREAM, body)
     upstream_request = request.app.state.http.build_request(
         request.method, UPSTREAM, headers=forward_headers, content=body
     )

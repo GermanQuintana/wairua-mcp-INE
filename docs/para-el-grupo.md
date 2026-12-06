@@ -11,6 +11,6 @@ El grupo VetAI puede conectar el servidor MCP `INE España` a Claude. La conexi�
 
 No hace falta instalar nada en el móvil ni compartir contraseñas, tokens o claves del bot. Si Telegram muestra una solicitud que no reconoces, recházala. Si no aparece la conexión en Claude, vuelve al navegador donde empezaste y comprueba que usaste la cuenta de Telegram miembro del grupo.
 
-La conexión a ChatGPT para los demás miembros **todavía no se ha probado ni distribuido**. El propietario tiene un plugin privado en su cuenta; eso no da acceso automático a otras cuentas. Las opciones de conectores personalizados y su disponibilidad en móvil dependen del plan y la interfaz de cada servicio. Configura primero el conector desde el navegador.
+ChatGPT web ya se probó con la cuenta del propietario: el acceso con Telegram y una consulta al INE funcionaron. El complemento `INE VetAI` de esa cuenta es privado y **todavía no está distribuido al grupo**. Quien tenga la opción **Añadir servidor MCP personalizado** en ChatGPT web puede probar a crear uno con la misma dirección `https://ine.cvamarosa.cloud/mcp`, elegir OAuth y autorizarse con su cuenta de Telegram del grupo. La conexión desde una segunda cuenta y el uso en la aplicación móvil de ChatGPT siguen pendientes de comprobación.
 
 El servidor usa datos públicos del INE y herramientas de consulta. Al compartir una respuesta, incluye el periodo de los datos y el enlace a la tabla de origen. El servicio funciona en un VPS privado y puede interrumpirse por mantenimiento o límites del servidor o del INE.

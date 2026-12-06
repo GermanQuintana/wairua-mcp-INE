@@ -6,7 +6,7 @@ Despliegue del [servidor MCP oficial del INE](https://github.com/es-ine/mcp) en 
 
 El MCP oficial está instalado y funcionando en el VPS con transporte Streamable HTTP. Se publica **solo en `127.0.0.1:8123` del VPS**. La prueba local negoció el protocolo MCP, descubrió las cinco herramientas y consultó el catálogo público del INE. La puerta OAuth está activa en `ine.cvamarosa.cloud`; rechaza el acceso anónimo y comprueba la pertenencia al grupo VetAI.
 
-**Claude, comprobado de extremo a extremo:** se conectó `INE España` mediante OAuth de Telegram y Claude invocó una herramienta del MCP para responder una consulta sobre el IPC con periodo y enlace a la tabla del INE. El enlace para miembros es `https://ine.cvamarosa.cloud/mcp`; las [instrucciones para el grupo](docs/para-el-grupo.md) explican cómo añadirlo. El plugin privado de ChatGPT está creado para la cuenta del propietario, pero no se ha verificado una consulta desde ChatGPT ni su distribución a los demás miembros.
+**Claude, comprobado de extremo a extremo:** se conectó `INE España` mediante OAuth de Telegram y Claude invocó una herramienta del MCP para responder una consulta sobre el IPC con periodo y enlace a la tabla del INE. **ChatGPT web, comprobado con la cuenta del propietario:** el complemento privado `INE VetAI` completó OAuth de Telegram, actualizó las cinco herramientas y respondió una consulta con `ine_select_operation` sobre población. El enlace MCP para miembros es `https://ine.cvamarosa.cloud/mcp`; las [instrucciones para el grupo](docs/para-el-grupo.md) explican su uso. La distribución y conexión desde otras cuentas de ChatGPT siguen sin probarse.
 
 El DNS y el certificado HTTPS de `ine.cvamarosa.cloud` están configurados. Los servicios existentes siguen intactos.
 
@@ -15,7 +15,7 @@ El DNS y el certificado HTTPS de `ine.cvamarosa.cloud` están configurados. Los 
 - `Dockerfile`: descarga una revisión fija del repositorio oficial y prepara el entorno Python.
 - `compose.yaml`: ejecuta una instancia del MCP con límites básicos y acceso solo por la interfaz local.
 - `.gitignore`: evita publicar credenciales o archivos locales.
-- `gateway/`: OAuth para ChatGPT y Claude, inicio de sesión con Telegram y comprobación de membresía del grupo.
+- `gateway/`: OAuth para ChatGPT y Claude, inicio de sesión con Telegram, comprobación de membresía y compatibilidad con los protocolos MCP de 2025 y 2026.
 - `compose.gateway.yaml`: configuración adicional para la puerta privada; escucha solo en `127.0.0.1:8124` y se conecta a la red del proxy existente.
 - `scripts/configure-telegram.sh`: recoge los secretos directamente en la terminal del VPS sin mostrarlos.
 - `scripts/renew-ine-cert.sh`: copia al proxy el certificado renovado y recarga Nginx tras validarlo.
@@ -44,6 +44,6 @@ La configuración adicional se inicia con `docker compose -f compose.yaml -f com
 
 1. Probar con una segunda cuenta que sea miembro de VetAI y con una que no lo sea.
 2. Comprobar en vivo la revocación al salir del grupo. La puerta consulta la membresía en cada solicitud y mantiene una caché de 30 segundos, pero este caso aún no se ha probado con una cuenta real.
-3. Probar una consulta desde ChatGPT y resolver cómo ofrecer el acceso a otras cuentas si la plataforma lo permite. El plugin privado del propietario no se comparte automáticamente con el grupo.
+3. Probar la conexión desde otras cuentas de ChatGPT y resolver su distribución. El complemento privado del propietario no se comparte automáticamente con el grupo.
 
 El MCP oficial expone herramientas de solo lectura. Las respuestas deben citar al INE y enlazar la tabla de origen. El código upstream se distribuye bajo EUPL-1.2.
