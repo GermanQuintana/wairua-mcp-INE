@@ -2,6 +2,7 @@
 
 import os
 import logging
+import traceback
 from contextlib import asynccontextmanager
 
 import httpx
@@ -59,7 +60,10 @@ async def telegram_callback(request: Request):
     except PermissionError:
         return PlainTextResponse("Tu cuenta de Telegram no pertenece al grupo autorizado.", status_code=403)
     except (ValueError, KeyError, httpx.HTTPError, jwt.PyJWTError) as exc:
-        logger.warning("Telegram callback failed: %s", type(exc).__name__)
+        location = " > ".join(
+            f"{frame.name}:{frame.lineno}" for frame in traceback.extract_tb(exc.__traceback__)[-3:]
+        )
+        logger.warning("Telegram callback failed: %s at %s", type(exc).__name__, location)
         return PlainTextResponse("No se pudo completar el acceso. Inténtalo otra vez.", status_code=400)
     return RedirectResponse(redirect, status_code=302)
 

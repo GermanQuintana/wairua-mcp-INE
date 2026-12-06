@@ -47,6 +47,23 @@ def allowed_redirect(uri: str) -> bool:
     return False
 
 
+class TelegramJWKClient(jwt.PyJWKClient):
+    """Fetch Telegram's gzip-encoded JWKS with automatic decompression."""
+
+    def fetch_data(self):
+        try:
+            with httpx.Client(timeout=self.timeout, follow_redirects=False) as client:
+                response = client.get(self.uri, headers=self.headers)
+                response.raise_for_status()
+                jwk_set = self._as_jwk_set_payload(response.json())
+        except (httpx.HTTPError, ValueError) as exc:
+            raise jwt.PyJWKClientConnectionError("Could not retrieve Telegram signing keys") from exc
+        if self.jwk_set_cache is not None:
+            self.jwk_set_cache.put(jwk_set)
+        self._last_successful_fetch = time.monotonic()
+        return jwk_set
+
+
 class TelegramOAuthProvider:
     def __init__(
         self,
@@ -64,7 +81,7 @@ class TelegramOAuthProvider:
         self.telegram_client_secret = telegram_client_secret
         self.bot_token = bot_token
         self.group_id = group_id
-        self.jwks = jwt.PyJWKClient("https://oauth.telegram.org/.well-known/jwks.json")
+        self.jwks = TelegramJWKClient("https://oauth.telegram.org/.well-known/jwks.json")
         self.member_cache: dict[str, tuple[float, bool]] = {}
 
     async def get_client(self, client_id: str):
