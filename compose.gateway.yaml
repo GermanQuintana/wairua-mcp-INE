@@ -1,0 +1,48 @@
+services:
+  gateway:
+    build:
+      context: .
+      dockerfile: gateway/Dockerfile
+    restart: unless-stopped
+    init: true
+    ports:
+      - "127.0.0.1:8124:8000"
+    environment:
+      PUBLIC_ORIGIN: https://ine.cvamarosa.cloud
+      MCP_UPSTREAM: http://ine-mcp:8000/mcp
+      OAUTH_DB: /data/oauth.sqlite3
+      TELEGRAM_CLIENT_ID: ${TELEGRAM_CLIENT_ID:?Set Telegram client ID}
+      TELEGRAM_GROUP_ID: ${TELEGRAM_GROUP_ID:?Set Telegram group ID}
+      TELEGRAM_CLIENT_SECRET_FILE: /run/secrets/telegram_client_secret
+      TELEGRAM_BOT_TOKEN_FILE: /run/secrets/telegram_bot_token
+    secrets:
+      - telegram_client_secret
+      - telegram_bot_token
+    volumes:
+      - gateway_data:/data
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=32m
+    depends_on:
+      - ine-mcp
+    networks:
+      - default
+      - edc_proxy
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 128
+    mem_limit: 512m
+
+secrets:
+  telegram_client_secret:
+    file: ./secrets/telegram_client_secret
+  telegram_bot_token:
+    file: ./secrets/telegram_bot_token
+
+volumes:
+  gateway_data:
+
+networks:
+  edc_proxy:
+    external: true
+    name: agente_1-edc-hybrid-connector-airflow_edc-network
