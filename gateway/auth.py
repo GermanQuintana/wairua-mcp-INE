@@ -2,6 +2,7 @@
 
 import base64
 import hashlib
+import logging
 import secrets
 import time
 from urllib.parse import urlencode, urlsplit
@@ -21,6 +22,8 @@ from mcp.server.auth.provider import (
 from mcp.shared.auth import OAuthClientInformationFull, OAuthToken
 
 from .store import Store
+
+logger = logging.getLogger(__name__)
 
 
 def random_token() -> str:
@@ -89,7 +92,7 @@ class TelegramOAuthProvider:
                 "params": params.model_dump(mode="json"),
                 "telegram_verifier": verifier,
             },
-            time.time() + 600,
+            time.time() + 3600,
         )
         query = urlencode(
             {
@@ -120,8 +123,15 @@ class TelegramOAuthProvider:
                     "code_verifier": pending["telegram_verifier"],
                 },
             )
+            if response.status_code != 200:
+                logger.warning("Telegram token endpoint returned HTTP %s", response.status_code)
             response.raise_for_status()
-            id_token = response.json()["id_token"]
+            payload = response.json()
+            if "error" in payload:
+                error = payload["error"]
+                logger.warning("Telegram token endpoint returned OAuth error: %s", error if error in ("invalid_grant", "invalid_client", "invalid_request", "unauthorized_client") else "other")
+                raise ValueError("Telegram token endpoint returned an OAuth error")
+            id_token = payload["id_token"]
         key = self.jwks.get_signing_key_from_jwt(id_token)
         claims = jwt.decode(
             id_token,

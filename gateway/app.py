@@ -1,6 +1,7 @@
 """Expose the official INE MCP only to verified Telegram group members."""
 
 import os
+import logging
 from contextlib import asynccontextmanager
 
 import httpx
@@ -15,6 +16,8 @@ from starlette.routing import Route
 
 from .auth import TelegramOAuthProvider
 from .store import Store
+
+logger = logging.getLogger(__name__)
 
 
 def required_secret(name: str) -> str:
@@ -55,7 +58,8 @@ async def telegram_callback(request: Request):
         redirect = await provider.complete_telegram_login(state, code)
     except PermissionError:
         return PlainTextResponse("Tu cuenta de Telegram no pertenece al grupo autorizado.", status_code=403)
-    except (ValueError, KeyError, httpx.HTTPError, jwt.PyJWTError):
+    except (ValueError, KeyError, httpx.HTTPError, jwt.PyJWTError) as exc:
+        logger.warning("Telegram callback failed: %s", type(exc).__name__)
         return PlainTextResponse("No se pudo completar el acceso. Inténtalo otra vez.", status_code=400)
     return RedirectResponse(redirect, status_code=302)
 
